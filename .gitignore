@@ -9,8 +9,15 @@ lerna-debug.log*
 
 node_modules
 dist
+client/dist
 dist-ssr
+coverage
+client/.vite
 *.local
+.env
+.env.*
+!.env.example
+/datasets/
 
 # Editor directories and files
 .vscode/*

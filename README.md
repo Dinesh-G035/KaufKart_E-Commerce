@@ -1,16 +1,83 @@
-# React + Vite
+# KaufKart
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Product discovery storefront built with React/Vite, an Express API, and PostgreSQL. Marketplace products link to their retailer; prices are dataset snapshots, not live offers.
 
-Currently, two official plugins are available:
+## Structure
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```text
+datasets/
+  raw/                  Local source datasets (ignored by Git)
+  processed/            Cleaned datasets (ignored by Git)
+client/
+  public/
+    images/
+  src/
+    assets/             Images, icons, and styles
+    components/
+      cart/             Cart UI
+      common/           Shared and home UI
+      filters/
+      layout/           App shell and navigation
+      products/         Product cards and grids
+    context/            App-wide React contexts
+    hooks/              Reusable hooks
+    pages/
+      admin/            Admin screens
+    routes/             Client-side routes
+    services/           API clients
+    utils/              Shared helpers and constants
+  index.html
+  package.json
+  package-lock.json
+  tailwind.config.js
+  vite.config.js
+server/
+  .env                  Local server configuration (not committed)
+  app.js                Express app setup and middleware
+  config/
+  db/
+    connection.js       PostgreSQL connection pool
+    migrations/         PostgreSQL migrations
+    seeds/
+  modules/
+    products/           Product routes, handlers, validation, and data access
+    categories/
+    auth/
+    users/
+    cart/
+    wishlist/
+    orders/
+    admin/
+  middleware/
+  scripts/              Database migration and data import commands
+  tests/
+  utils/
+  package.json
+  package-lock.json
+  index.js              Server startup and shutdown
+```
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Requirements: Node.js 20.19+, npm, and PostgreSQL 14+.
 
-## Expanding the ESLint configuration
+1. Install each app's dependencies into its own folder:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+   ```powershell
+   npm install --prefix client
+   npm install --prefix server
+   ```
+
+2. Configure `server/.env` with `DATABASE_URL` and a private `ADMIN_API_KEY`.
+3. Run `npm --prefix server run db:migrate`.
+4. Import the provided processed dataset:
+
+   ```powershell
+   npm --prefix server run db:import -- "datasets\processed\kaufkart_products.json"
+   ```
+
+5. Start `npm --prefix server run start` and `npm --prefix client run dev` in separate terminals.
+
+Run `npm --prefix server test` for API/data tests, `npm --prefix client run lint` for lint checks, and `npm --prefix client run build` for a production build. The Express server serves `client/dist` after the build.
+
+Purchases, current prices, availability, shipping, and returns are handled by each retailer. The catalog is paginated; do not expose `.env` or the admin key to the client.
