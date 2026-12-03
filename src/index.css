@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@config "../tailwind.config.js";
+
+@theme {
+  --color-slate-50: #F7F9FB;
+  --color-slate-100: #F1F4F7;
+  --color-slate-200: #E1E7EE;
+  --color-slate-300: #CBD5E1;
+  --color-slate-400: #94A3B8;
+  --color-slate-500: #64748B;
+  --color-slate-600: #4B5D73;
+  --color-slate-700: #354A62;
+  --color-slate-800: #1D3856;
+  --color-slate-900: #0B2947;
+  
+  --color-indigo-50: #FFF1E9;
+  --color-indigo-100: #FFE2D3;
+  --color-indigo-200: #FFC3A6;
+  --color-indigo-300: #FFA174;
+  --color-indigo-400: #F77A43;
+  --color-indigo-500: #E95519;
+  --color-indigo-600: #C9420F;
+  --color-indigo-700: #A9340A;
+  --color-indigo-800: #872B0C;
+  --color-indigo-900: #69250E;
+  
+  --color-rose-50: #FFF1E9;
+  --color-rose-100: #FFE2D3;
+  --color-rose-500: #F45112;
+  --color-rose-600: #D9430C;
+  --color-rose-700: #B7370B;
+}
+
+/* Base Styles */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: theme('fontFamily.sans');
+  background-color: #F7F9FB;
+  color: #0B2947;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #C9420F;
+  outline-offset: 3px;
+}
+
+/* Utilities */
+.line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 1; -webkit-line-clamp: 1; }
+.line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; }
+.line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 3; -webkit-line-clamp: 3; }
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Container Utility (for reuse) */
+.container-custom {
+  @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
