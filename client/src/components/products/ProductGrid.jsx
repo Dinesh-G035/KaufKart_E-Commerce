@@ -3,10 +3,14 @@ import SkeletonCard from '../common/SkeletonCard';
 import EmptyState from '../common/EmptyState';
 import { FiSearch } from 'react-icons/fi';
 
-const ProductGrid = ({ products, loading, emptyMessage = 'No products found' }) => {
+const ProductGrid = ({ products, loading, emptyMessage = 'No products found', columns = 'default' }) => {
+  const gridColumns = columns === 'home'
+    ? 'grid-cols-2 gap-x-3 gap-y-5 sm:gap-5 md:grid-cols-3 lg:grid-cols-5'
+    : 'grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 md:grid-cols-3 lg:grid-cols-4';
+
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className={`grid ${gridColumns}`}>
         {Array.from({ length: 20 }).map((_, i) => (
           <SkeletonCard key={i} />
         ))}
@@ -25,7 +29,7 @@ const ProductGrid = ({ products, loading, emptyMessage = 'No products found' }) 
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div className={`grid ${gridColumns}`}>
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

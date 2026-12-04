@@ -38,6 +38,11 @@ html {
   scroll-behavior: smooth;
 }
 
+::selection {
+  background: #FFE2D3;
+  color: #0B2947;
+}
+
 body {
   font-family: theme('fontFamily.sans');
   background-color: #F7F9FB;
@@ -79,4 +84,12 @@ textarea:focus-visible {
 /* Container Utility (for reuse) */
 .container-custom {
   @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }

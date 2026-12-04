@@ -1,9 +1,14 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FiArrowRight, FiSearch, FiExternalLink, FiClock, FiInfo } from 'react-icons/fi';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  FiArrowRight,
+  FiClock,
+  FiExternalLink,
+  FiRefreshCw,
+  FiShield,
+} from 'react-icons/fi';
 import { FaMobileAlt, FaTshirt, FaHome, FaSpa, FaFootballBall } from 'react-icons/fa';
 import ProductGrid from '../components/products/ProductGrid';
-import Button from '../components/common/Button';
 import HeroCarousel from '../components/common/HeroCarousel';
 import Newsletter from '../components/common/Newsletter';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
@@ -18,6 +23,48 @@ const categoryIcon = (name) => {
   return FaHome;
 };
 
+const benefits = [
+  {
+    icon: FiShield,
+    title: 'One place to explore',
+    description: 'Browse products from participating retailers.',
+  },
+  {
+    icon: FiExternalLink,
+    title: 'Retailer checkout',
+    description: 'Purchases are completed on the retailer’s site.',
+  },
+  {
+    icon: FiClock,
+    title: 'Price snapshots',
+    description: 'Check the retailer for current prices and stock.',
+  },
+  {
+    icon: FiRefreshCw,
+    title: 'Retailer policies',
+    description: 'Shipping and returns are set by each seller.',
+  },
+];
+
+const SectionHeading = ({ title, description, to, linkLabel = 'View all' }) => (
+  <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
+    <div>
+      <h2 className="border-l-[3px] border-primary pl-3 text-xl font-extrabold leading-tight tracking-tight text-slate-900 font-heading sm:text-2xl">
+        {title}
+      </h2>
+      {description && <p className="mt-1 pl-4 text-xs text-slate-500 sm:text-sm">{description}</p>}
+    </div>
+    {to && (
+      <Link
+        to={to}
+        className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary transition hover:text-primary-dark sm:text-sm"
+      >
+        {linkLabel} <FiArrowRight aria-hidden="true" />
+      </Link>
+    )}
+  </div>
+);
+
 const Home = () => {
   const [loading, setLoading] = useState(true);
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -25,22 +72,22 @@ const Home = () => {
   const [categories, setCategories] = useState([]);
   const [recentlyViewedProducts, setRecentlyViewedProducts] = useState([]);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
   const { recentlyViewedIds } = useRecentlyViewed();
 
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
       fetchProducts({ limit: 5, sort: 'rating-count-desc' }, controller.signal),
-      fetchProducts({ limit: 5, minDiscount: 60, sort: 'discount-desc' }, controller.signal),
-      fetchCategories({ limit: 5 }, controller.signal),
-      Promise.all(recentlyViewedIds.slice(0, 8).map((id) => fetchProductById(id, controller.signal))),
+      fetchProducts({ limit: 5, minDiscount: 20, sort: 'discount-desc' }, controller.signal),
+      fetchCategories({ limit: 8 }, controller.signal),
+      Promise.all(recentlyViewedIds.slice(0, 5).map((id) => fetchProductById(id, controller.signal))),
     ])
       .then(([featured, deals, categoryResult, recent]) => {
         setFeaturedProducts(featured.items);
         setDealProducts(deals.items);
         setCategories(categoryResult);
         setRecentlyViewedProducts(recent.filter(Boolean));
+        setError('');
       })
       .catch((cause) => {
         if (cause.name !== 'AbortError') setError(cause.message);
@@ -51,162 +98,98 @@ const Home = () => {
     return () => controller.abort();
   }, [recentlyViewedIds]);
 
-  const features = [
-    { icon: FiSearch, title: 'Explore listings', desc: 'Browse products from external retailers' },
-    { icon: FiExternalLink, title: 'Retailer checkout', desc: 'Purchases are completed on the retailer site' },
-    { icon: FiClock, title: 'Price snapshots', desc: 'Confirm live price and availability before buying' },
-    { icon: FiInfo, title: 'Retailer policies', desc: 'Shipping and returns are set by each retailer' },
-  ];
-
   return (
-    <div className="bg-slate-50 min-h-screen overflow-x-hidden">
-      {/* ========== HERO CAROUSEL ========== */}
+    <div className="min-h-screen overflow-x-hidden bg-white">
       <HeroCarousel />
 
-      {/* ========== CATEGORIES (Minimal Icons) ========== */}
-      <section className="bg-white py-12 md:py-16">
-        <div className="container-custom">
-          <div className="mb-8 text-center sm:text-left">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 font-heading">
-              Shop by Category
-            </h2>
-            <p className="text-sm text-slate-500 mt-2">
-              Curated selections for your lifestyle
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
-            {categories.map((cat) => {
-              const Icon = categoryIcon(cat.category);
-              return <Link key={cat.category}
-                to={`/products?category=${encodeURIComponent(cat.category)}`}
-                className="group flex flex-col items-center text-center">
-
-                <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 group-hover:bg-indigo-600 group-hover:text-white transition">
-                  <Icon className="w-6 h-6 sm:w-8 sm:h-8" />
-                </div>
-
-                <p className="mt-3 font-semibold text-sm sm:text-base">{cat.category}</p>
-                <p className="text-xs text-slate-500">{cat.productCount} items</p>
-              </Link>;
-            })}
-          </div>
+      <section className="container-custom pb-8 sm:pb-10">
+        <SectionHeading
+          title="Shop by Category"
+          description="Find something for every part of your day."
+          to="/products"
+          linkLabel="All categories"
+        />
+        {error && (
+          <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            Could not load the catalog: {error}
+          </p>
+        )}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-8">
+          {categories.map((category) => {
+            const Icon = categoryIcon(category.category);
+            return (
+              <Link
+                key={category.category}
+                to={`/products?category=${encodeURIComponent(category.category)}`}
+                className="group flex min-h-28 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-3 py-4 text-center transition hover:-translate-y-1 hover:border-primary/20 hover:bg-white hover:shadow-md"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-primary shadow-sm transition group-hover:bg-primary group-hover:text-white">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-bold leading-tight text-slate-800">{category.category}</span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* ========== DEALS OF THE DAY ========== */}
-      <section className="border-y border-slate-200 bg-white py-12 md:py-16">
-        <div className="container-custom">
-
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
-            <div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold flex items-center gap-2">
-                <span className="w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
-                Catalog discounts
-              </h2>
-              <p className="text-sm text-slate-500 mt-1">
-                Marketplace offers sourced from participating retailers
-              </p>
-            </div>
-
-            <Link to="/products" className="text-sm text-indigo-600 font-semibold hidden sm:flex items-center gap-2">
-              View All <FiArrowRight />
-            </Link>
-          </div>
-
-          <ProductGrid products={dealProducts} loading={false} />
-
-        </div>
+      <section className="container-custom py-6 sm:py-8">
+        <SectionHeading
+          title="Featured Deals"
+          description="Discounted listings from marketplace retailers."
+          to="/products?sort=discount-desc"
+          linkLabel="View all deals"
+        />
+        <ProductGrid products={dealProducts} loading={loading} columns="home" />
       </section>
 
-      {error && (
-        <p role="alert" className="container-custom mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          Could not load the catalog: {error}
-        </p>
-      )}
+      <section className="container-custom py-6 sm:py-8">
+        <SectionHeading
+          title="Trending Picks"
+          description="Popular products shoppers are exploring."
+          to="/products?sort=rating-count-desc"
+          linkLabel="Explore picks"
+        />
+        <ProductGrid products={featuredProducts} loading={loading} columns="home" />
+      </section>
 
-      <section className="bg-white py-12 md:py-16">
-        <div className="container-custom">
-          <div className="mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">Marketplace catalog</p>
-              <h2 className="text-2xl font-bold leading-snug tracking-tight text-slate-900 font-heading sm:text-3xl">
-                Featured Picks
-              </h2>
-            </div>
-          </div>
-
-          <ProductGrid products={featuredProducts} loading={loading} />
-
-          <div className="mt-8 flex justify-center sm:mt-10 md:mt-12">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => navigate('/products')}
-              className="w-full rounded-xl sm:w-auto"
+      <section className="container-custom py-6 sm:py-8">
+        <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-primary/10 bg-[#fff8f4] sm:grid-cols-4">
+          {benefits.map((benefit, index) => (
+            <div
+              key={benefit.title}
+              className={`flex items-center gap-3 px-4 py-4 sm:px-5 ${
+                index > 0 ? 'border-l border-primary/10' : ''
+              } ${index > 1 ? 'border-t border-primary/10 sm:border-t-0' : ''}`}
             >
-              View All Products
-            </Button>
-          </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary">
+                <benefit.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-extrabold text-slate-900 sm:text-sm">{benefit.title}</span>
+                <span className="mt-0.5 block text-[10px] leading-snug text-slate-600 sm:text-xs">{benefit.description}</span>
+              </span>
+            </div>
+          ))}
         </div>
       </section>
 
-      <p className="container-custom py-4 text-center text-xs text-slate-500">
-        Product prices and availability are dataset snapshots. Check the retailer listing for current details.
-      </p>
-
-      {/* ========== RECENTLY VIEWED ========== */}
       {recentlyViewedProducts.length > 0 && (
-        <section className="container-custom py-12 md:py-16">
-          <div className="mb-8">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 font-heading">
-              Recently Viewed
-            </h2>
-            <p className="text-sm text-slate-500 mt-2">Pick up where you left off</p>
-          </div>
-          <ProductGrid products={recentlyViewedProducts} loading={false} />
+        <section className="container-custom py-6 sm:py-8">
+          <SectionHeading
+            title="Recently Viewed"
+            description="Pick up where you left off."
+            to="/products"
+          />
+          <ProductGrid products={recentlyViewedProducts} loading={false} columns="home" />
         </section>
       )}
 
-      {/* ========== NEWSLETTER ========== */}
+      <p className="container-custom py-5 text-center text-xs text-slate-500">
+        Prices and availability are catalog snapshots. Confirm current details with the retailer before purchasing.
+      </p>
+
       <Newsletter />
-      <section className="bg-slate-900 py-10 text-white md:py-12">
-        <div className="container-custom">
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 
-                    gap-8 sm:gap-10 lg:gap-6 
-                    divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
-
-            {features.map((f, i) => (
-              <div
-                key={i}
-                className={`flex flex-col items-center text-center pb-5
-                      ${i !== 0 ? 'pt-1 sm:pt-0' : ''}`}
-              >
-
-                {/* Icon */}
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-800 
-                          flex items-center justify-center mb-4 sm:mb-5 
-                          text-indigo-400">
-                  <f.icon className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.5]" />
-                </div>
-
-                {/* Title */}
-                <h3 className="text-sm sm:text-base md:text-lg font-semibold tracking-wide mb-2 ">
-                  {f.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xs">
-                  {f.desc}
-                </p>
-
-              </div>
-            ))}
-
-          </div>
-        </div>
-      </section>
     </div>
   );
 };

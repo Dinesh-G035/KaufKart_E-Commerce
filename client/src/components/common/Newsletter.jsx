@@ -16,21 +16,21 @@ const Newsletter = () => {
   };
 
   return (
-    <section className="py-20 md:py-24 bg-primary-light relative overflow-hidden border-y border-border">
+    <section className="relative overflow-hidden border-y border-border bg-primary-light py-14 md:py-16">
       {/* Decorative blobs */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
 
       <div className="container-custom relative z-10">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="w-16 h-16 bg-white shadow-sm rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-primary shadow-sm">
             <FiMail className="w-8 h-8" />
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold font-heading mb-4 tracking-tight text-secondary">
-            Get 15% Off Your First Order
+          <h2 className="mb-3 text-3xl font-bold tracking-tight text-secondary font-heading md:text-4xl">
+            Fresh picks, delivered by email
           </h2>
-          <p className="text-lg text-slate-600 mb-10 max-w-xl mx-auto">
-            Join our newsletter and stay updated on the latest trends, exclusive offers, and upcoming product drops.
+          <p className="mx-auto mb-8 max-w-xl text-base text-slate-600">
+            Get curated marketplace finds and catalog updates. No account required.
           </p>
 
           {subscribed ? (
@@ -45,7 +45,7 @@ const Newsletter = () => {
             <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto relative">
               <input 
                 type="email" 
-                placeholder="Enter your email address..." 
+                placeholder="Enter your email address"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -55,7 +55,7 @@ const Newsletter = () => {
                 type="submit"
                 className="bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-xl font-bold transition-all shadow-lg shadow-primary/30 hover:shadow-primary/50 cursor-pointer whitespace-nowrap"
               >
-                Subscribe Now
+                Subscribe
               </button>
             </form>
           )}

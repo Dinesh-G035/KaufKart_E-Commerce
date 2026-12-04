@@ -18,7 +18,9 @@ const Products = () => {
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'All');
     setSearchQuery(searchParams.get('search') || '');
-  }, [searchParams, setSearchQuery, setSelectedCategory]);
+    const requestedSort = searchParams.get('sort');
+    setSortBy(SORT_OPTIONS.some((option) => option.value === requestedSort) ? requestedSort : 'relevance');
+  }, [searchParams, setSearchQuery, setSelectedCategory, setSortBy]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,18 +74,6 @@ const Products = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={selectedCategory}
-              onChange={(event) => setSelectedCategory(event.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition-all focus:border-primary"
-              aria-label="Filter by category"
-            >
-              <option value="All">All Categories</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.name}>{category.name}</option>
-              ))}
-            </select>
-
             <input
               type="search"
               list="product-brand-suggestions"
@@ -96,33 +86,6 @@ const Products = () => {
             <datalist id="product-brand-suggestions">
               {brandSuggestions.map((brand) => <option key={brand} value={brand} />)}
             </datalist>
-
-            <select
-              value={selectedPriceRange ? selectedPriceRange.label : ''}
-              onChange={(event) => {
-                const value = event.target.value;
-                setSelectedPriceRange(value ? PRICE_RANGES.find((range) => range.label === value) : null);
-              }}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition-all focus:border-primary"
-              aria-label="Filter by price"
-            >
-              <option value="">Any Price</option>
-              {PRICE_RANGES.map((range) => (
-                <option key={range.label} value={range.label}>{range.label}</option>
-              ))}
-            </select>
-
-            <select
-              value={selectedRating || ''}
-              onChange={(event) => setSelectedRating(event.target.value ? Number(event.target.value) : null)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition-all focus:border-primary"
-              aria-label="Filter by minimum rating"
-            >
-              <option value="">Any Rating</option>
-              {RATING_FILTERS.map((rating) => (
-                <option key={rating} value={rating}>{rating}+ Stars</option>
-              ))}
-            </select>
 
             <select
               value={sortBy}
@@ -160,31 +123,110 @@ const Products = () => {
           </p>
         )}
 
-        <main className="pt-8">
-          <ProductGrid products={products} loading={loading} emptyMessage="No products found" />
-          {pagination.totalPages > 1 && (
-            <nav aria-label="Product pages" className="mt-8 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                disabled={page <= 1 || loading}
-                onClick={() => setPage((current) => current - 1)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+        <main className="grid gap-8 pt-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <aside className="hidden self-start rounded-2xl border border-slate-200 bg-white p-5 lg:block">
+            <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
+              <h2 className="text-sm font-bold text-slate-900">Filters</h2>
+              {activeFilterCount > 0 && (
+                <button onClick={resetFilters} className="text-xs font-bold text-primary hover:text-primary-dark">
+                  Clear all
+                </button>
+              )}
+            </div>
+
+            <div className="mb-6">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Category</p>
+              <div className="space-y-1">
+                <button
+                  onClick={() => setSelectedCategory('All')}
+                  className={`w-full rounded-lg px-3 py-2 text-left text-sm transition ${selectedCategory === 'All' ? 'bg-primary-light font-bold text-primary' : 'text-slate-600 hover:bg-slate-50'}`}
+                >
+                  All products
+                </button>
+                {categories.slice(0, 12).map((category) => (
+                  <button
+                    key={category.id}
+                    onClick={() => setSelectedCategory(category.name)}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${selectedCategory === category.name ? 'bg-primary-light font-bold text-primary' : 'text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    <span className="truncate">{category.name}</span>
+                    <span className="ml-2 text-[10px] text-slate-400">{category.productCount}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mb-6 border-t border-slate-100 pt-5">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Price</p>
+              <div className="space-y-1">
+                {[null, ...PRICE_RANGES].map((range, index) => {
+                  const label = range?.label || 'Any price';
+                  const active = range ? selectedPriceRange?.label === range.label : !selectedPriceRange;
+                  return (
+                    <button
+                      key={label}
+                      onClick={() => setSelectedPriceRange(range)}
+                      className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${active ? 'font-bold text-primary' : 'text-slate-600 hover:bg-slate-50'}`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-5">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Minimum rating</p>
+              {[null, ...RATING_FILTERS].map((rating) => (
+                <button
+                  key={rating || 'all'}
+                  onClick={() => setSelectedRating(rating)}
+                  className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${rating === selectedRating ? 'font-bold text-primary' : 'text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {rating ? `${rating}+ stars` : 'Any rating'}
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div className="min-w-0">
+            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4 lg:hidden">
+              <select
+                value={selectedCategory}
+                onChange={(event) => setSelectedCategory(event.target.value)}
+                className="max-w-[55%] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
               >
-                Previous
-              </button>
-              <span className="text-sm text-slate-600">
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page >= pagination.totalPages || loading}
-                onClick={() => setPage((current) => current + 1)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Next
-              </button>
-            </nav>
-          )}
+                <option value="All">All categories</option>
+                {categories.map((category) => <option key={category.id} value={category.name}>{category.name}</option>)}
+              </select>
+              <span className="text-xs text-slate-500">{pagination.total.toLocaleString()} listings</span>
+            </div>
+
+            <ProductGrid products={products} loading={loading} emptyMessage="No products found" />
+            {pagination.totalPages > 1 && (
+              <nav aria-label="Product pages" className="mt-10 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  disabled={page <= 1 || loading}
+                  onClick={() => setPage((current) => current - 1)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">
+                  {pagination.page} / {pagination.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= pagination.totalPages || loading}
+                  onClick={() => setPage((current) => current + 1)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </nav>
+            )}
+          </div>
         </main>
       </div>
     </div>

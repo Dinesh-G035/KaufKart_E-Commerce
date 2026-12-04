@@ -6,8 +6,9 @@ import { formatPrice } from '../../utils/helpers';
 import { searchProducts } from '../../services/productService';
 import ProductImage from './ProductImage';
 
-const SearchDropdown = ({ onClose, isMobile = false }) => {
+const SearchDropdown = ({ onClose, isMobile = false, isHeader = false }) => {
   const [query, setQuery] = useState('');
+  const [isHeaderOpen, setIsHeaderOpen] = useState(false);
   const [searchState, setSearchState] = useState({ query: '', results: [], error: '' });
   const [recentSearches, setRecentSearches] = useState(() => {
     try {
@@ -21,12 +22,13 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (!isHeader) inputRef.current?.focus();
+  }, [isHeader]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsHeaderOpen(false);
         onClose?.();
       }
     };
@@ -72,6 +74,7 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
       saveRecentSearch(query.trim());
       navigate(`/products?search=${encodeURIComponent(query.trim())}`);
       setQuery('');
+      setIsHeaderOpen(false);
       onClose?.();
     }
   };
@@ -80,6 +83,7 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
     saveRecentSearch(product.name);
     navigate(`/product/${product.id}`);
     setQuery('');
+    setIsHeaderOpen(false);
     onClose?.();
   };
 
@@ -87,6 +91,7 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
     saveRecentSearch(term);
     navigate(`/products?search=${encodeURIComponent(term)}`);
     setQuery('');
+    setIsHeaderOpen(false);
     onClose?.();
   };
 
@@ -96,11 +101,18 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
   };
 
   return (
-    <div ref={dropdownRef} className={`${isMobile ? '' : 'absolute top-full left-0 right-0 mt-2'} z-50`}>
-      <div className={`bg-white ${isMobile ? '' : 'rounded-2xl shadow-2xl border border-slate-100'} overflow-hidden`}>
+    <div
+      ref={dropdownRef}
+      className={`${isHeader ? 'relative w-full' : isMobile ? '' : 'absolute left-0 right-0 top-full mt-2'} z-50`}
+    >
+      <div className={`bg-white ${
+        isHeader
+          ? 'rounded-xl border border-slate-200 shadow-sm'
+          : isMobile ? 'overflow-hidden' : 'overflow-hidden rounded-2xl border border-slate-100 shadow-2xl'
+      }`}>
         {/* Search Input */}
-        <form onSubmit={handleSubmit} className="relative">
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+        <form onSubmit={handleSubmit} className={`relative flex items-center ${isHeader ? 'overflow-hidden rounded-xl' : ''}`}>
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
             <FiSearch className="h-5 w-5 text-slate-400" />
           </div>
           <input
@@ -109,13 +121,28 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
             placeholder="Search products, brands, categories..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="block w-full pl-12 pr-12 py-4 text-sm text-slate-900 bg-white placeholder-slate-400 focus:outline-none border-b border-slate-100"
+            onFocus={() => isHeader && setIsHeaderOpen(true)}
+            className={`block min-w-0 flex-1 bg-white py-3.5 pl-12 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+              isHeader ? 'pr-2' : 'border-b border-slate-100 pr-12'
+            }`}
           />
+          {isHeader && (
+            <button
+              type="submit"
+              aria-label="Search products"
+              className="mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white transition hover:bg-primary-dark"
+            >
+              <FiSearch className="h-4 w-4" />
+            </button>
+          )}
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+              aria-label="Clear search"
+              className={`absolute inset-y-0 flex items-center text-slate-400 transition-colors hover:text-slate-600 ${
+                isHeader ? 'right-12' : 'right-0 pr-4'
+              }`}
             >
               <FiX className="h-4 w-4" />
             </button>
@@ -123,7 +150,10 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
         </form>
 
         {/* Dropdown Content */}
-        <div className="max-h-[70vh] overflow-y-auto">
+        {(!isHeader || isHeaderOpen) && (
+        <div className={`max-h-[70vh] overflow-y-auto ${
+          isHeader ? 'absolute left-0 right-0 top-full mt-2 rounded-2xl border border-slate-100 bg-white shadow-2xl' : ''
+        }`}>
           {/* Live Results */}
           {query.trim() && isLoading && (
             <p className="p-5 text-center text-sm text-slate-500">Searching the catalog...</p>
@@ -164,7 +194,7 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
                           <FaStar className="w-3 h-3 text-amber-400" />
                           <span className="text-xs text-slate-500">{product.rating}</span>
                         </div>
-                      )}
+                    )}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -246,6 +276,7 @@ const SearchDropdown = ({ onClose, isMobile = false }) => {
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );

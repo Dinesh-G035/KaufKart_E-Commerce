@@ -17,10 +17,10 @@ const ProductCard = ({ product }) => {
   const isMarketplaceListing = isMarketplaceProduct(product);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
+    <article className="group relative flex h-full flex-col overflow-hidden border-b border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_45px_rgba(11,41,71,0.10)] sm:rounded-[18px] sm:border">
       {/* Discount Badge */}
       {product.discount > 0 && (
-        <span className="absolute left-3 top-3 z-10 rounded-full bg-rose-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+        <span className="absolute left-3 top-3 z-10 rounded-md bg-rose-500 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white shadow-sm">
           {product.discount}% OFF
         </span>
       )}
@@ -41,7 +41,7 @@ const ProductCard = ({ product }) => {
         <FiHeart className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
       </button>
 
-      <div className="relative aspect-square overflow-hidden bg-slate-50 p-4 sm:p-5">
+      <div className="relative aspect-[1/0.88] overflow-hidden border-b border-slate-100 bg-[#f7f8fa] p-5 sm:p-6">
         <Link to={`/product/${product.id}`} className="flex h-full w-full items-center justify-center">
           <ProductImage
             src={product.image}
@@ -49,7 +49,7 @@ const ProductCard = ({ product }) => {
             className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
           />
         </Link>
-        <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 translate-y-2">
+        <div className="absolute inset-x-3 bottom-3 z-10 hidden justify-center translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:flex">
           <button
             onClick={() => setIsQuickViewOpen(true)}
             className="flex items-center justify-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-lg backdrop-blur hover:bg-slate-900 hover:text-white transition-all"
