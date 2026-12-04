@@ -101,6 +101,10 @@ const main = async () => {
   }
 
   const products = [...productsBySourceKey.values()];
+  if (products.length === 0) {
+    throw new Error('The import file contains no valid products.');
+  }
+  const importedIds = products.map((product) => product.id);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -108,7 +112,13 @@ const main = async () => {
       const query = buildUpsert(products.slice(offset, offset + batchSize));
       await client.query(query.text, query.values);
     }
+    const staleResult = await client.query(
+      'DELETE FROM products WHERE NOT (id = ANY($1::text[]))',
+      [importedIds]
+    );
+    const staleCount = staleResult.rowCount;
     await client.query('COMMIT');
+    console.log(`Removed ${staleCount} stale products not present in the import file.`);
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

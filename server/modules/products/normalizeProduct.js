@@ -42,6 +42,13 @@ const validHttpUrl = (value, field, required = false) => {
   return text;
 };
 
+const validImageUrl = (value) => {
+  const text = textValue(value);
+  if (!text) return null;
+  if (text.startsWith('/')) return text;
+  return validHttpUrl(text, 'image', false);
+};
+
 const fallbackKey = (source, productUrl, name, brand, category) => {
   const identity = productUrl || [name, brand || '', category || ''].join('\u001f');
   const digest = createHash('sha256').update(`${source}\u001f${identity}`).digest('hex');
@@ -63,7 +70,7 @@ export const normalizeProduct = (row) => {
   }
 
   const sourceUrl = validHttpUrl(row.productUrl ?? row.product_url, 'productUrl', true);
-  const imageUrl = validHttpUrl(row.image ?? row.image_url, 'image', false);
+  const imageUrl = validImageUrl(row.image ?? row.image_url);
   const sourceProductId = textValue(row.sourceProductId ?? row.source_product_id);
   const brand = textValue(row.brand);
   const category = textValue(row.category);
