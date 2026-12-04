@@ -55,6 +55,30 @@ test('keeps count and data query bind values aligned when relevance sorting adds
   assert.match(built.countSql, /brand ILIKE \$3/);
 });
 
+test('builds ordering for every supported catalog sort', () => {
+  const expectedOrder = {
+    relevance: 'name ASC',
+    'price-asc': 'price ASC, id ASC',
+    'price-desc': 'price DESC, id ASC',
+    'rating-desc': 'rating DESC NULLS LAST, rating_count DESC NULLS LAST, name ASC',
+    'rating-count-desc': 'rating_count DESC NULLS LAST, rating DESC NULLS LAST, name ASC',
+    'discount-desc': 'discount DESC NULLS LAST, name ASC',
+    'name-asc': 'name ASC, id ASC',
+  };
+
+  for (const [sort, order] of Object.entries(expectedOrder)) {
+    const { dataSql } = buildProductListQueries({ sort });
+    assert.ok(dataSql.includes(`ORDER BY ${order}`), `sort "${sort}" should use its configured order`);
+  }
+});
+
+test('does not add an unused bind when relevance sorting has no search query', () => {
+  const built = buildProductListQueries({ sort: 'relevance', limit: '1' });
+
+  assert.deepEqual(built.dataValues, [1, 0]);
+  assert.match(built.dataSql, /ORDER BY name ASC/);
+});
+
 test('rejects unsupported sort and unsafe pagination values', () => {
   assert.throws(
     () => buildProductListQueries({ sort: 'price-random' }),

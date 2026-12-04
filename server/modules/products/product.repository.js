@@ -110,11 +110,11 @@ export const buildProductListQueries = (query) => {
   const countSql = `SELECT COUNT(*)::int AS total FROM products ${where}`;
   const countValues = [...values];
   let orderSql;
-  if (sort === 'relevance' && search) {
-    const searchPlaceholder = bind(`%${search}%`);
-    orderSql = SORTS[sort](searchPlaceholder);
+  if (sort === 'relevance') {
+    const searchPlaceholder = search ? bind(`%${search}%`) : null;
+    orderSql = SORTS[sort](search ? searchPlaceholder : null);
   } else {
-    orderSql = SORTS[sort]();
+    orderSql = SORTS[sort];
   }
   const dataValues = [...values, pageSize, (page - 1) * pageSize];
   const dataSql = `SELECT id, source, source_product_id, name, brand, category, subcategory,
